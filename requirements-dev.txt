@@ -1,5 +1,5 @@
 -r requirements.txt
 pytest==9.2.0
-coverage==7.17.0
-ruff==0.17.3
-httpx==0.28.1
+coverage==7.18.0
+ruff==0.17.6
+httpx==0.29.0
