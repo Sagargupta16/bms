@@ -21,7 +21,8 @@ pytest                                             # CI runs these two; no Mongo
 ## Gotchas
 
 - `config/secrets_parser.py` opens `config/secrets.yml` by a relative path at import time: run from the repo root. A missing file stops the app at startup; an unreachable MongoDB on a plain `mongodb://` URI only shows on the first query.
-- Passwords are stored and compared in plaintext and no route checks who is calling. Fix both before building any auth feature on top.
+- No route checks who is calling. Fix that before building any auth feature on top.
+- Passwords are scrypt hashes (`services/auth_service.py`). A value without the `scrypt$` prefix is an old plaintext row and is hashed at its next sign-in.
 - The empty root `conftest.py` is what lets `tests/` import `main`: keep it.
 
 ## Rules here

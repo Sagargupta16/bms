@@ -42,21 +42,21 @@ class StudentModel(BaseModel):
 
 
 class StudentModelSignIn(BaseModel):
-    email: str = Field(None, max_length=100) 
-    password: str = Field(None, min_length=6, max_length=20)
+    email: str = Field(..., max_length=100) 
+    password: str = Field(..., min_length=6, max_length=20)
     class config:
         orm_mode = True
 
 class StudentModelSignUp(BaseModel):
     first_name: str = Field(None, max_length=20)
     last_name: str = Field(None, max_length=20)
-    email: str = Field(None, max_length=100)
+    email: str = Field(..., max_length=100)
     @validator('email')
     def email_validator(cls, v):
         if '@student.nitw.ac.in' not in v:
             raise ValueError('Invalid email')
         return v
-    password: str = Field(None, min_length=6, max_length=20)
+    password: str = Field(..., min_length=6, max_length=20)
     year: int = Field(None)
     class config:
         orm_mode = True
@@ -85,7 +85,7 @@ class StudentModelUpdate(BaseModel):
         orm_mode = True
 
 class StudentModelUpdatePassword(BaseModel):
-    password: str = Field(None, min_length=6, max_length=20)
+    password: str = Field(..., min_length=6, max_length=20)
     class config:
         orm_mode = True
 
