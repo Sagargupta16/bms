@@ -20,5 +20,8 @@ def verify_password(password: str, stored) -> bool:
     if not stored.startswith(HASH_PREFIX):
         # Rows written before hashing hold the password itself
         return hmac.compare_digest(password.encode(), stored.encode())
-    salt, digest = stored[len(HASH_PREFIX):].split("$")
-    return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt)), bytes.fromhex(digest))
+    try:
+        salt, digest = (bytes.fromhex(part) for part in stored[len(HASH_PREFIX):].split("$"))
+    except ValueError:
+        return False
+    return hmac.compare_digest(_scrypt(password, salt), digest)

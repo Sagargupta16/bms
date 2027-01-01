@@ -54,8 +54,9 @@ class StudentService:
         if object_id is None:
             return None
         changes = student.model_dump(exclude_unset=True)
-        if changes.get("password"):
-            changes["password"] = hash_password(changes["password"])
+        password = changes.pop("password", None)
+        if password:
+            changes["password"] = hash_password(password)
         if changes:
             self.student_collection.update_one({"_id": object_id}, {"$set": changes})
         return self.student_collection.find_one({"_id": object_id}, {"password": 0})
