@@ -5,6 +5,7 @@ from bson.errors import InvalidId
 
 from config.secrets_parser import get_db, get_student_collection
 from models.student_model import StudentModelUpdate, StudentModelUpdatePassword, StudentModelUpdateSocials, StudentModelUpdateCoding, StudentModelSignIn, StudentModelSignUp
+from services.auth_service import HASH_PREFIX, hash_password, verify_password
 from bson.json_util import dumps
 
 
@@ -33,18 +34,29 @@ class StudentService:
         return self.student_collection.find_one({"email": email})
 
     def sign_up_student(self, student: StudentModelSignUp):
-        result = self.student_collection.insert_one(student.model_dump())
+        data = student.model_dump()
+        data["password"] = hash_password(student.password)
+        result = self.student_collection.insert_one(data)
         inserted_id = result.inserted_id
         return {"message": "Student registered successfully", "student_id": str(inserted_id)}
 
     def sign_in_student(self, student: StudentModelSignIn):
-        return self.student_collection.find_one({"email": student.email, "password": student.password}, {"password": 0})
+        for record in self.student_collection.find({"email": student.email}):
+            stored = record.pop("password", None)
+            if verify_password(student.password, stored):
+                if not stored.startswith(HASH_PREFIX):
+                    self.student_collection.update_one({"_id": record["_id"]}, {"$set": {"password": hash_password(student.password)}})
+                return record
+        return None
 
     def update_student(self, student_id: str, student: StudentModelUpdate):
         object_id = parse_student_object_id(student_id)
         if object_id is None:
             return None
         changes = student.model_dump(exclude_unset=True)
+        password = changes.pop("password", None)
+        if password:
+            changes["password"] = hash_password(password)
         if changes:
             self.student_collection.update_one({"_id": object_id}, {"$set": changes})
         return self.student_collection.find_one({"_id": object_id}, {"password": 0})
@@ -53,7 +65,7 @@ class StudentService:
         object_id = parse_student_object_id(student_id)
         if object_id is None:
             return None
-        result = self.student_collection.update_one({"_id": object_id}, {"$set": student.model_dump()})
+        result = self.student_collection.update_one({"_id": object_id}, {"$set": {"password": hash_password(student.password)}})
         if result.matched_count == 0:
             return None
         return {"message": "Password updated successfully"}

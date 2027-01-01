@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.3] - 2027-01-01
+
+- Store passwords as salted scrypt hashes instead of plaintext. A row written before this signs in once with its plaintext value and is hashed then
+- Require `email` and `password` on sign-up and sign-in, and `password` on the password route: an empty body there used to clear the password, and sign-in without one then matched the account
+- Pin the CI actions to commit SHAs
+
 ## [1.1.2] - 2026-10-25
 
 - pymongo 4.17.0 -> 4.18.2 in `requirements.txt` and the hash-locked `requirements-dev.lock.txt`, for the BSON encoding heap write (PYTHON-5996), connection-string host injection (PYTHON-5986), the `.sock` KMS endpoint (PYTHON-5990) and the GridFS delete match (PYTHON-5994) advisories
